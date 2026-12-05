@@ -1,0 +1,53 @@
+-------------------------------------------------------------------------------
+-- rw_96x8_sync.vhd
+-- Memoria de datos (RAM) 96 x 8, lectura/escritura sincrona.
+-- Direcciones 128..223 (x"80" a x"DF").
+-- Basada en LaMeres 2019, Sec. 13.3.3.2 (pag. 457-458).
+--
+-- Prueba del tablero:  escribir 200 (x"C8") <- 7A,  205 (x"CD") <- C6
+--                      y luego leerlas.
+-------------------------------------------------------------------------------
+library IEEE;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
+
+entity rw_96x8_sync is
+  port ( address  : in  std_logic_vector (7 downto 0);
+         data_in  : in  std_logic_vector (7 downto 0);
+         write    : in  std_logic;
+         clock    : in  std_logic;
+         data_out : out std_logic_vector (7 downto 0));
+end entity rw_96x8_sync;
+
+architecture rw_96x8_sync_arch of rw_96x8_sync is
+
+  type rw_type is array (128 to 223) of std_logic_vector(7 downto 0);
+  signal RW : rw_type;
+  signal EN : std_logic;
+
+begin
+
+  -- Habilitador local: solo responde en el rango 128..223 -------------------
+  enable : process (address)
+  begin
+    if ((to_integer(unsigned(address)) >= 128) and
+        (to_integer(unsigned(address)) <= 223)) then
+      EN <= '1';
+    else
+      EN <= '0';
+    end if;
+  end process;
+
+  -- Escritura / lectura sincrona ---------------------------------------------
+  memory : process (clock)
+  begin
+    if (clock'event and clock = '1') then
+      if (EN = '1' and write = '1') then
+        RW(to_integer(unsigned(address))) <= data_in;
+      elsif (EN = '1' and write = '0') then
+        data_out <= RW(to_integer(unsigned(address)));
+      end if;
+    end if;
+  end process;
+
+end architecture rw_96x8_sync_arch;

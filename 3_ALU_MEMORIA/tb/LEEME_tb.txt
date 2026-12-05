@@ -1,0 +1,10 @@
+Simulacion en ModelSim (opcional). No agregar tb_proyecto.vhd al proyecto de Quartus.
+Desde la carpeta 3_ALU_MEMORIA, en la consola de ModelSim:
+
+  vlib work
+  vcom instrucciones_pkg.vhd decodificador_7seg.vhd rom_128x8_sync.vhd rw_96x8_sync.vhd memory.vhd alu.vhd top_proyecto.vhd tb/tb_proyecto.vhd
+  vsim work.tb_proyecto
+  add wave -r /*
+  run -all
+
+Al final deben salir mensajes "OK: ..." y "FIN de la simulacion". Cualquier "FALLO" indica un error.
